@@ -239,6 +239,11 @@
             background-color: #ff3e3e;
             color: black;
         }
+        #submitBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
     </style>
 </head>
 <body>
@@ -438,8 +443,8 @@
     <option class="genderoption" value="female">Female</option>
     <option class="genderoption" value="other">Other</option>
   </select>
-  
-  <button type="submit"> Request Access </button>
+
+  <button type="submit" id="submitBtn">Submit</button>
 </form>
 </div>
 </div>
@@ -608,10 +613,12 @@
             const sheetURL = "https://script.google.com/macros/s/AKfycbzxEuSWhpJHsm1oBf9O_-wdWMK2RpGGV04wrY5BakSXdIL6LVP4LI4UDZf-ugbtWy_6/exec";
 
             const form = document.getElementById("liveForm");
+            const submitBtn = document.getElementById("submitBtn");
 
                 form.addEventListener("submit", e => {
                 e.preventDefault();
-
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Submitting...";
                 fetch(sheetURL, {
                     method: "POST",
                     body: new FormData(form)
@@ -627,6 +634,11 @@
                 .catch(err => {
                     alert("Error submitting form");
                     console.error(err);
+                })
+                .finally(() => {
+                    // 🔓 Re-enable button
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "Submit";
                 });
             });
 
@@ -646,4 +658,3 @@
     </script>
 </body>
 </html>
-
