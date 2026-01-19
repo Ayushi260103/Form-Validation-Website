@@ -1,0 +1,649 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VELOCE | Experience Pure Velocity</title>
+    <!-- Tailwind CSS for utility styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- GSAP for heavy animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #ff3e3e;
+            --bg: #0a0a0a;
+            --text: #ffffff;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            cursor: none; /* Custom cursor */
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Syncopate', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.1s ease;
+        }
+
+        #cursor-follower {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.2s ease, width 0.3s, height 0.3s;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Animations */
+        .hero-title {
+            font-size: clamp(3rem, 10vw, 8rem);
+            line-height: 0.9;
+            letter-spacing: -2px;
+        }
+
+        .car-reveal {
+            mask-image: linear-gradient(to right, black, transparent);
+        }
+
+        .scroll-indicator {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Section height fix for mobile */
+        section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Image Masking */
+        .img-reveal-container {
+            overflow: hidden;
+            position: relative;
+        }
+
+        .img-reveal-container img {
+            transform: scale(1.2);
+            transition: transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .is-in-view img {
+            transform: scale(1);
+        }
+
+        /* Grain Overlay */
+        .grain {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 999;
+        }
+        #formoverlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.7);
+        backdrop-filter: blur(12px);
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.5s ease;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        }
+
+        #formcontainer {
+        width: 420px;
+        padding: 35px;
+        border-radius: 18px;
+        background: rgba(255,255,255,0.06);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255,255,255,0.15);
+        box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+        color: white;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.5s ease;
+        }
+
+        /* Title */
+        #formcontainer h2 {
+        font-family: 'Syncopate', sans-serif;
+        font-size: 1.2rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+        text-align: center;
+        }
+
+        /* Labels */
+        #formcontainer label {
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #aaa;
+        margin-top: 18px;
+        display: block;
+        }
+
+        /* Inputs */
+        #formcontainer input,
+        #formcontainer select {
+        width: 100%;
+        padding: 12px 14px;
+        margin-top: 6px;
+        border-radius: 10px;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.15);
+        color: white;
+        font-size: 14px;
+        outline: none;
+        transition: all 0.3s ease;
+        }
+
+        #formcontainer input::placeholder {
+        color: rgba(255,255,255,0.4);
+        }
+
+        #formcontainer input:focus,
+        #formcontainer select:focus {
+        border-color: #ff3e3e;
+        box-shadow: 0 0 0 2px rgba(255,62,62,0.25);
+        }
+
+        /* Button */
+        #formcontainer button {
+        margin-top: 25px;
+        width: 100%;
+        padding: 14px;
+        background: #ff3e3e;
+        border: none;
+        border-radius: 12px;
+        color: black;
+        font-weight: 700;
+        letter-spacing: 0.25em;
+        font-size: 11px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.35s ease;
+        }
+
+        #formcontainer button:hover {
+        background: white;
+        transform: translateY(-2px);
+        }
+
+        .genderoption{
+            background-color: black;
+            color: white;
+        }
+        .genderoption:hover{
+            background-color: #ff3e3e;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="grain"></div>
+    <div id="cursor"></div>
+    <div id="cursor-follower"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 p-6 flex justify-between items-center px-10">
+        <div class="text-2xl font-bold brand-font tracking-tighter">VELOCE<span class="text-red-600">.</span></div>
+        <div class="hidden md:flex space-x-10 text-xs font-bold tracking-widest uppercase">
+            <a href="#models" class="nav-link relative">Models</a>
+            <a href="#tech" class="nav-link relative">Technology</a>
+            <a href="#heritage" class="nav-link relative">Heritage</a>
+            <a href="#config" class="nav-link relative text-red-500">Configurator</a>
+        </div>
+        <button class="glass px-6 py-2 text-xs font-bold uppercase tracking-widest border border-white/20 hover:bg-white hover:text-black transition-all">
+            Test Drive
+        </button>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden bg-black" id="hero">
+        <div class="absolute inset-0 z-0">
+            <!-- Modern Placeholder for a sleek sports car -->
+            <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&q=80&w=2070" 
+                 alt="Veloce Phantom" 
+                 class="w-full h-full object-cover opacity-60 car-main-img"
+                 onerror="this.src='https://images.unsplash.com/photo-1544636331-e26879cd4d9b?q=80&w=2070&auto=format&fit=crop'">
+        </div>
+        
+        <div class="container mx-auto px-10 relative z-10 pt-20">
+            <div class="max-w-4xl">
+                <span class="text-red-600 font-bold tracking-[0.5em] text-sm block mb-4 hero-subtitle">PROJECT: APEX</span>
+                <h1 class="hero-title text-white">BEYOND<br>VELOCITY</h1>
+                <p class="text-gray-400 mt-8 max-w-md text-sm leading-relaxed hero-desc">
+                    Engineered in the shadows of the Alps, the Veloce Apex represents the absolute pinnacle of aerodynamic efficiency and raw internal combustion.
+                </p>
+                <div class="mt-12 flex space-x-6 hero-btns">
+                    <button class="bg-red-600 text-white px-10 py-4 font-bold uppercase tracking-widest text-xs hover:bg-white hover:text-black transition-all">Explore Apex</button>
+                    <button class="border border-white/30 px-10 py-4 font-bold uppercase tracking-widest text-xs hover:bg-white/10 transition-all">Watch Film</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hero Stats -->
+        <div class="absolute bottom-10 left-10 right-10 flex flex-wrap justify-between items-end border-t border-white/10 pt-10">
+            <div class="stat-item">
+                <div class="text-3xl brand-font">2.1s</div>
+                <div class="text-[10px] tracking-widest text-gray-500 uppercase">0-100 KM/H</div>
+            </div>
+            <div class="stat-item">
+                <div class="text-3xl brand-font">385<span class="text-sm">km/h</span></div>
+                <div class="text-[10px] tracking-widest text-gray-500 uppercase">Top Speed</div>
+            </div>
+            <div class="stat-item hidden md:block">
+                <div class="text-3xl brand-font">V12</div>
+                <div class="text-[10px] tracking-widest text-gray-500 uppercase">Hybrid Core</div>
+            </div>
+            <div class="scroll-indicator flex flex-col items-center">
+                <span class="text-[10px] tracking-widest uppercase mb-2">Scroll</span>
+                <div class="w-[1px] h-10 bg-white/50"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Models Grid -->
+    <section class="py-32 bg-[#050505]" id="models">
+        <div class="container mx-auto px-10">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-20">
+                <div>
+                    <h2 class="text-5xl font-bold mb-4">The Fleet</h2>
+                    <p class="text-gray-500 max-w-sm">Every model is a bespoke masterpiece, tailored to the driver's exact specifications.</p>
+                </div>
+                <div class="hidden md:flex space-x-4">
+                    <div class="p-4 border border-white/10 hover:border-red-600 transition-colors">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </div>
+                    <div class="p-4 border border-white/10 hover:border-red-600 transition-colors">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="model-card group">
+                    <div class="img-reveal-container h-[500px] mb-6">
+                        <img src="https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&q=80&w=2070" class="w-full h-full object-cover" alt="Model S">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-8">
+                            <button class="text-xs font-bold uppercase tracking-widest text-red-500">View Specs <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Eterna</h3>
+                    <p class="text-xs text-gray-500 uppercase tracking-widest">Grand Tourer</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="model-card group translate-y-12">
+                    <div class="img-reveal-container h-[500px] mb-6">
+                        <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&q=80&w=2070" class="w-full h-full object-cover" alt="Model X">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-8">
+                            <button class="text-xs font-bold uppercase tracking-widest text-red-500">View Specs <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Phantom</h3>
+                    <p class="text-xs text-gray-500 uppercase tracking-widest">Track Focused</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="model-card group">
+                    <div class="img-reveal-container h-[500px] mb-6">
+                        <img src="https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&q=80&w=2070" class="w-full h-full object-cover" alt="Model Z">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-8">
+                            <button class="text-xs font-bold uppercase tracking-widest text-red-500">View Specs <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Volt</h3>
+                    <p class="text-xs text-gray-500 uppercase tracking-widest">Pure Electric</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tech/Detail Section -->
+    <section class="py-32 relative overflow-hidden" id="tech">
+        <div class="container mx-auto px-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-20 items-center">
+                <div class="tech-content">
+                    <h2 class="text-6xl font-bold mb-10 leading-tight">ACTIVE<br><span class="text-red-600">AERO</span>DYNAMICS</h2>
+                    <div class="space-y-8">
+                        <div class="tech-item border-l-2 border-red-600 pl-6 py-2">
+                            <h4 class="font-bold uppercase text-sm mb-2">Carbon Composite Chassis</h4>
+                            <p class="text-sm text-gray-400">Ultra-lightweight structure providing unparalleled rigidity and safety at high speeds.</p>
+                        </div>
+                        <div class="tech-item border-l-2 border-white/10 pl-6 py-2">
+                            <h4 class="font-bold uppercase text-sm mb-2">Magnetic Damping</h4>
+                            <p class="text-sm text-gray-400">Adapts to road conditions 1000 times per second for a seamless glide or track precision.</p>
+                        </div>
+                        <div class="tech-item border-l-2 border-white/10 pl-6 py-2">
+                            <h4 class="font-bold uppercase text-sm mb-2">Thermal Management</h4>
+                            <p class="text-sm text-gray-400">Intelligent cooling ducts that open and close based on engine and brake temperatures.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="glass p-4 rounded-lg transform rotate-3">
+                        <img src="https://images.unsplash.com/photo-1592193666002-5a3a195c97a5?auto=format&fit=crop&q=80&w=2070" class="rounded shadow-2xl" alt="Engine">
+                    </div>
+                    <div class="absolute -bottom-10 -left-10 glass p-8 w-64 hidden md:block animate-pulse">
+                        <div class="text-xs text-gray-500 mb-2 uppercase tracking-widest">Performance Output</div>
+                        <div class="text-4xl brand-font">1,200<span class="text-sm">HP</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Parallax Section -->
+    <section class="h-[80vh] relative overflow-hidden">
+        <div class="absolute inset-0 bg-fixed bg-cover bg-center parallax-bg" style="background-image: url('https://images.unsplash.com/photo-1603584173870-7f3ca9ef03c1?auto=format&fit=crop&q=80&w=2070');"></div>
+        <div class="absolute inset-0 bg-black/60 flex items-center justify-center">
+            <h2 class="text-7xl md:text-9xl font-bold brand-font text-white/20 whitespace-nowrap overflow-hidden">RACE THE LIGHT • RACE THE LIGHT</h2>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="py-32 text-center" id="config">
+        <div class="container mx-auto px-10">
+            <h2 class="text-5xl md:text-7xl font-bold mb-10">DEFINE YOUR<br><span class="text-red-600">LEGACY</span></h2>
+            <p class="text-gray-400 max-w-xl mx-auto mb-16">The configurator is now open. Choose from 4,000 paint finishes and infinite interior combinations.</p>
+            <button class="bg-white text-black px-12 py-5 font-bold uppercase tracking-[0.3em] text-xs hover:bg-red-600 hover:text-white transition-all transform hover:scale-110">
+                Launch Configurator
+            </button>
+        </div>
+    </section>
+<!---Form-->
+<div id="formoverlay">
+<div id="formcontainer">
+<h2>Private Test Drive</h2>
+<p style="font-size:11px; text-align:center; color:#aaa; margin-bottom:10px;">
+  Limited availability · Invitation only
+</p>
+
+<form id="liveForm">
+  <label for="fname" >First Name</label>
+  <input type="text" id="fname" name="firstname" placeholder="Your first name.." required>
+
+  <label for="lname">Last Name</label>
+  <input type="text" id="lname" name="lastname" placeholder="Your last name.." required>
+
+  <label for="email">Email</label>
+  <input type="email" id="email" name="email" placeholder="Your email.." required>
+
+  <label for="gender">Gender</label>
+  <select id="gender" name="gender" required>
+    <option class="genderoption" value="male">Male</option>
+    <option class="genderoption" value="female">Female</option>
+    <option class="genderoption" value="other">Other</option>
+  </select>
+  
+  <button type="submit"> Request Access </button>
+</form>
+</div>
+</div>
+
+    <!-- Footer -->
+    <footer class="py-20 border-t border-white/10 bg-black">
+        <div class="container mx-auto px-10 grid grid-cols-1 md:grid-cols-4 gap-12">
+            <div class="col-span-1 md:col-span-1">
+                <div class="text-2xl font-bold brand-font mb-6 tracking-tighter">VELOCE.</div>
+                <p class="text-xs text-gray-500 leading-relaxed">
+                    © 2026 Veloce Motors S.p.A. All rights reserved. <br>
+                    Crafted in Modena, Italy.
+                </p>
+            </div>
+            <div>
+                <h5 class="text-xs font-bold uppercase tracking-widest mb-6">Models</h5>
+                <ul class="text-xs text-gray-500 space-y-4">
+                    <li><a href="#" class="hover:text-white">Apex Series</a></li>
+                    <li><a href="#" class="hover:text-white">Heritage S</a></li>
+                    <li><a href="#" class="hover:text-white">Eterna GT</a></li>
+                    <li><a href="#" class="hover:text-white">Concept One</a></li>
+                </ul>
+            </div>
+            <div>
+                <h5 class="text-xs font-bold uppercase tracking-widest mb-6">Company</h5>
+                <ul class="text-xs text-gray-500 space-y-4">
+                    <li><a href="#" class="hover:text-white">Our Story</a></li>
+                    <li><a href="#" class="hover:text-white">Racing Division</a></li>
+                    <li><a href="#" class="hover:text-white">Sustainability</a></li>
+                    <li><a href="#" class="hover:text-white">Newsroom</a></li>
+                </ul>
+            </div>
+            <div>
+                <h5 class="text-xs font-bold uppercase tracking-widest mb-6">Follow Us</h5>
+                <div class="flex space-x-6 text-xl">
+                    <a href="#" class="hover:text-red-600 transition-colors"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="hover:text-red-600 transition-colors"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="#" class="hover:text-red-600 transition-colors"><i class="fa-brands fa-twitter"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Custom Cursor Logic
+        const cursor = document.getElementById('cursor');
+        const follower = document.getElementById('cursor-follower');
+        let posX = 0, posY = 0;
+        let mouseX = 0, mouseY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            // Fast cursor
+            cursor.style.left = mouseX + 'px';
+            cursor.style.top = mouseY + 'px';
+        });
+
+        // Smooth follower
+        function animateCursor() {
+            posX += (mouseX - posX) / 8;
+            posY += (mouseY - posY) / 8;
+            
+            follower.style.left = (posX - 10) + 'px';
+            follower.style.top = (posY - 10) + 'px';
+            
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Hover effects for links/buttons
+        const interactiveElements = document.querySelectorAll('button, a, .model-card');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                follower.style.width = '80px';
+                follower.style.height = '80px';
+                follower.style.backgroundColor = 'rgba(255, 62, 62, 0.1)';
+                cursor.style.transform = 'scale(0.5)';
+            });
+            el.addEventListener('mouseleave', () => {
+                follower.style.width = '40px';
+                follower.style.height = '40px';
+                follower.style.backgroundColor = 'transparent';
+                cursor.style.transform = 'scale(1)';
+            });
+        });
+
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        window.onload = () => {
+            // Hero Intro Animation
+            const tl = gsap.timeline();
+            tl.from('.hero-subtitle', { opacity: 0, y: 20, duration: 1 })
+              .from('.hero-title', { opacity: 0, y: 50, duration: 1, stagger: 0.2 }, "-=0.5")
+              .from('.car-main-img', { scale: 1.5, opacity: 0, duration: 2 }, "-=1.5")
+              .from('.hero-desc', { opacity: 0, x: -30, duration: 1 }, "-=1")
+              .from('.hero-btns', { opacity: 0, y: 20, duration: 1 }, "-=0.8")
+              .from('.stat-item', { opacity: 0, y: 20, duration: 1, stagger: 0.2 }, "-=1");
+
+            // Scroll Reveal for Models
+            gsap.from('.model-card', {
+                scrollTrigger: {
+                    trigger: '#models',
+                    start: 'top 80%',
+                },
+                opacity: 0,
+                y: 100,
+                duration: 1.2,
+                stagger: 0.3,
+                ease: 'power4.out'
+            });
+
+            // Reveal animations for tech section
+            gsap.from('.tech-item', {
+                scrollTrigger: {
+                    trigger: '#tech',
+                    start: 'top 70%',
+                },
+                opacity: 0,
+                x: -50,
+                duration: 1,
+                stagger: 0.2
+            });
+
+            // Parallax effect on scroll
+            gsap.to('.parallax-bg', {
+                scrollTrigger: {
+                    trigger: '.parallax-bg',
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: true
+                },
+                y: 200
+            });
+
+            // Horizontal text scroll
+            gsap.to('.parallax-bg + div h2', {
+                scrollTrigger: {
+                    trigger: '.parallax-bg',
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: 1
+                },
+                x: -500
+            });
+
+        };
+ // Form overlay after 10 seconds
+        window.addEventListener("load", () => {
+            setTimeout(() => {
+                const overlay = document.getElementById("formoverlay");
+                const container = document.getElementById("formcontainer");
+
+                overlay.style.visibility = "visible";
+                overlay.style.opacity = "1";
+                overlay.style.pointerEvents = "auto";
+
+                container.style.visibility = "visible";
+                container.style.opacity = "1";
+                container.style.pointerEvents = "auto";
+            }, 10000); // 10 seconds
+            });
+            //Form submission handling
+            const sheetURL = "https://script.google.com/macros/s/AKfycbzxEuSWhpJHsm1oBf9O_-wdWMK2RpGGV04wrY5BakSXdIL6LVP4LI4UDZf-ugbtWy_6/exec";
+
+            const form = document.getElementById("liveForm");
+
+                form.addEventListener("submit", e => {
+                e.preventDefault();
+
+                fetch(sheetURL, {
+                    method: "POST",
+                    body: new FormData(form)
+                })
+                .then(() => {
+                    alert("Form submitted successfully!");
+                    form.reset();
+
+                    // close popup
+                    document.getElementById("formoverlay").style.visibility = "hidden";
+                    document.getElementById("formoverlay").style.opacity = "0";
+                })
+                .catch(err => {
+                    alert("Error submitting form");
+                    console.error(err);
+                });
+            });
+
+
+
+        // Smooth scroll implementation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        
+    </script>
+</body>
+</html>
+
